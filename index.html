@@ -225,6 +225,25 @@ let lastLocalWriteAt = 0;
 const RECIPE_PROXY_URL = "https://recipe-fetch-proxy.scottiematrx.workers.dev/";
 const recipeProxyConfigured = RECIPE_PROXY_URL !== "YOUR_CLOUDFLARE_WORKER_URL";
 
+/* ---------- To-Do email notification config ----------
+   Sends an email (subject line only, from your Cloudflare Worker + Resend) whenever
+   an item is added to the To-Do tab. Leave as the placeholder to disable. */
+const TODO_EMAIL_WORKER_URL = "https://todo-email-notifier.scottiematrx.workers.dev/";
+const todoEmailConfigured = TODO_EMAIL_WORKER_URL !== "YOUR_TODO_EMAIL_WORKER_URL";
+
+async function notifyTodoEmail(subject){
+  if (!todoEmailConfigured) return;
+  try{
+    await fetch(TODO_EMAIL_WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject }),
+    });
+  }catch(e){
+    console.error("To-Do email notification failed", e);
+  }
+}
+
 /* ---------- constants ---------- */
 
 const CATEGORIES = [
@@ -1272,6 +1291,9 @@ async function addTodoItem(text){
   state.pendingFocus = '[data-role="todo-input"]';
   render();
   await saveJSON(`todo-items:${tab}`, state.todoItems[tab]);
+  if (tab === "todo"){
+    notifyTodoEmail(clean); // fire-and-forget, doesn't block or fail the add
+  }
 }
 async function toggleTodoItem(id){
   const tab = state.todoTab;
