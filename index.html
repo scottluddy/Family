@@ -791,12 +791,25 @@ async function submitItem(name, categoryOverride){
   const listName = state.activeList;
   const slug = slugify(listName);
   const current = state.itemsByList[listName] || [];
-  if (current.some(it => it.name.toLowerCase() === clean.toLowerCase() && !it.checked)) {
+
+  const existingItem = current.find(it => it.name.toLowerCase() === clean.toLowerCase());
+  if (existingItem){
     state.groceryInput = "";
     state.pendingFocus = '[data-role="add-item-input"]';
-    render();
+    if (existingItem.checked){
+      // Already on the list from before and checked off — reuse that row instead of
+      // creating a duplicate; just bring it back to active.
+      const next = current.map(it => it.id === existingItem.id ? { ...it, checked: false } : it);
+      state.itemsByList[listName] = next;
+      render();
+      await saveJSON(`grocery-items:${slug}`, next);
+    } else {
+      // Already active on the list — nothing to do.
+      render();
+    }
     return;
   }
+
   const lib = state.libraryByList[listName] || [];
   const existing = lib.find(e => e.name.toLowerCase() === clean.toLowerCase());
   const category = categoryOverride || (existing && existing.category) || guessCategory(clean);
@@ -1258,7 +1271,17 @@ async function submitItemSilently(listName, itemName){
   if (!clean) return;
   const slug = slugify(listName);
   const current = state.itemsByList[listName] || [];
-  if (current.some(it => it.name.toLowerCase() === clean.toLowerCase() && !it.checked)) return;
+
+  const existingItem = current.find(it => it.name.toLowerCase() === clean.toLowerCase());
+  if (existingItem){
+    if (existingItem.checked){
+      const next = current.map(it => it.id === existingItem.id ? { ...it, checked: false } : it);
+      state.itemsByList[listName] = next;
+      await saveJSON(`grocery-items:${slug}`, next);
+    }
+    return;
+  }
+
   const lib = state.libraryByList[listName] || [];
   const existing = lib.find(e => e.name.toLowerCase() === clean.toLowerCase());
   const category = (existing && existing.category) || guessCategory(clean);
