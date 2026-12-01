@@ -85,12 +85,12 @@
   .meal-summary-empty{ flex:1; font-size:14px; font-weight:600; color:var(--muted); }
   .meal-summary-more{ font-size:12px; font-weight:700; color:var(--muted); margin-left:6px; }
 
-  .tab-row{ display:flex; gap:8px; padding:4px 20px 14px; overflow-x:auto; align-items:center; }
-  .tab{ font-weight:700; font-size:14px; padding:9px 16px; border-radius:999px; cursor:pointer; white-space:nowrap; flex-shrink:0; background:#fff; color:var(--text); border:1px solid var(--line); }
+  .tab-row{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; padding:4px 20px 14px; align-items:center; }
+  .tab{ font-weight:700; font-size:14px; padding:9px 8px; border-radius:999px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; background:#fff; color:var(--text); border:1px solid var(--line); }
   .tab.active{ background:var(--orange); color:#fff; border:1px solid var(--orange); }
-  .tab-add{ width:34px; height:34px; border-radius:999px; border:1px dashed var(--orange-deep); background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
-  .new-list-inline{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
-  .new-list-input{ font-size:14px; padding:8px 12px; border-radius:999px; border:1px solid var(--orange); outline:none; width:120px; }
+  .tab-add{ min-height:38px; padding:9px 8px; gap:4px; border-radius:999px; border:1px dashed var(--orange-deep); background:#fff; color:var(--orange-deep); font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .new-list-inline{ grid-column:1 / -1; display:flex; align-items:center; gap:6px; }
+  .new-list-input{ flex:1; min-width:0; font-size:16px; padding:8px 12px; border-radius:999px; border:1px solid var(--orange); outline:none; }
   .new-list-ok{ width:30px; height:30px; border-radius:999px; border:none; background:var(--green); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
 
   .grocery-body{ padding:0 20px; }
@@ -1826,7 +1826,7 @@ function renderGrocery(){
     tabs += `<button class="tab ${active ? "active" : ""}" data-action="select-list" data-list="${escapeHtml(l)}">${escapeHtml(l)}</button>`;
   });
   if (!state.addingList){
-    tabs += `<button class="tab-add" data-action="show-add-list" aria-label="New list">${ICONS.plusOrange}</button>`;
+    tabs += `<button class="tab-add" data-action="show-add-list" aria-label="New list">${ICONS.plusOrange}New</button>`;
   } else {
     tabs += `
       <div class="new-list-inline">
